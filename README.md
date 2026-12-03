@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>🎯 Bingo</h1>
+<h1> Bingo</h1>
 
 **A fast, keyboard- and mouse-driven TUI model switcher for coding agent CLIs inside `psmux` and `tmux`.**
 
