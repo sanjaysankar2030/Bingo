@@ -22,6 +22,7 @@ public final class Main {
             case "models" -> new ModelService(config).list().forEach(choice -> System.out.println(choice.display()));
             case "cache-refresh" -> new ModelService(config).refresh();
             case "install" -> new BindingInstaller(config, psmux).install();
+            case "uninstall" -> new BindingInstaller(config, psmux).uninstall();
             case "pick" -> pick(config, psmux);
             case "open" -> { config.ephemeral = true; open(config, psmux); }
             case "bootstrap" -> bootstrap(config, psmux);
@@ -32,7 +33,7 @@ public final class Main {
     private static void bootstrap(Config c, Psmux psmux) throws Exception {
         if (psmux.inside()) { pick(c, psmux); return; }
         String dir = c.dir.isBlank() ? Path.of("").toAbsolutePath().toString() : c.dir;
-        List<String> invocation = mavenInvocation(c, c.forwardedArgs("pick", true));
+        List<String> invocation = appInvocation(c, c.forwardedArgs("pick", true));
         if (psmux.sessionExists(c.session)) psmux.newWindow("bingo", dir, invocation);
         else psmux.createSession(c.session, dir, invocation);
         psmux.attach(c.session);
@@ -40,7 +41,7 @@ public final class Main {
 
     private static void open(Config c, Psmux psmux) throws Exception {
         String dir = c.dir.isBlank() ? psmux.currentDir() : c.dir;
-        List<String> invocation = mavenInvocation(c, c.forwardedArgs("pick", true));
+        List<String> invocation = appInvocation(c, c.forwardedArgs("pick", true));
         psmux.newWindow("bingo", dir, invocation);
     }
 
@@ -57,14 +58,29 @@ public final class Main {
         }
         List<String> launch = switch (choice.agent()) {
             case PI -> List.of(c.pi, "--tui-mode", "fullscreen", "--model", choice.model());
-            case CODEX -> List.of(c.codex, "--model", choice.model());
-            case AGY -> List.of(c.agy, "--model", choice.model());
-            case OPENCODE -> List.of(c.opencode, "mini", "--model", choice.model());
+            case CODEX -> withBypass(List.of(c.codex), "--dangerously-bypass-approvals-and-sandbox", "--model", choice.model());
+            case AGY -> withBypass(List.of(c.agy), "--dangerously-skip-permissions", "--model", choice.model());
+            case OPENCODE -> withBypass(List.of(c.opencode, "mini"), "--auto", "--model", choice.model());
         };
         psmux.newWindow(window, c.dir, launch);
     }
 
-    private static List<String> mavenInvocation(Config c, List<String> appArgs) {
+    private static List<String> withBypass(List<String> prefix, String bypassFlag, String... modelArgs) {
+        List<String> command = new ArrayList<>(prefix);
+        if (PickerSettings.bypassApprovals()) command.add(bypassFlag);
+        command.addAll(List.of(modelArgs));
+        return List.copyOf(command);
+    }
+
+    static List<String> appInvocation(Config c, List<String> appArgs) {
+        String packagedLauncher = System.getProperty("jpackage.app-path", "").trim();
+        if (!packagedLauncher.isBlank()) {
+            List<String> command = new ArrayList<>();
+            command.add(packagedLauncher);
+            command.addAll(appArgs);
+            return List.copyOf(command);
+        }
+
         String execArgs = appArgs.stream().map(Main::quoteExecArg).reduce((a, b) -> a + " " + b).orElse("");
         return List.of(c.maven, "-q", "-f", c.project.resolve("pom.xml").toString(),
                 "-Dbingo.project=" + c.project, "compile", "exec:java", "-Dexec.args=" + execArgs);
@@ -84,7 +100,7 @@ public final class Main {
         System.out.println("""
                 Bingo model switcher
                 Usage: mvn compile exec:java [-Dexec.args="[command] [flags]"]
-                  commands: bootstrap (default), pick, open, install, models, help
+                  commands: bootstrap (default), pick, open, install, uninstall, models, help
                   flags: --session/-s, --key/-k, --dir/-d, --psmux, --namespace/-L,
                          --pi, --codex, --agy, --opencode, --maven, --ephemeral
                 """);

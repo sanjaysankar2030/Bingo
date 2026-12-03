@@ -95,5 +95,16 @@ public final class Psmux {
         if (r.code() != 0) throw new IOException(r.output());
     }
 
+    public void unbindKey(String... keyArgs) throws Exception {
+        Result r = run(args(concat(new String[]{"unbind-key"}, keyArgs)), false);
+        if (r.code() != 0) throw new IOException(r.output());
+    }
+
+    private static String[] concat(String[] first, String[] second) {
+        String[] result = Arrays.copyOf(first, first.length + second.length);
+        System.arraycopy(second, 0, result, first.length, second.length);
+        return result;
+    }
+
     private record Result(int code, String output) { }
 }

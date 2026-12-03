@@ -16,7 +16,12 @@ public final class BindingInstaller {
 
     public void install() throws Exception {
         Path path = configFile();
+        Path pluginConfig = pluginDirectory().resolve("bingo").resolve("plugin.conf");
         String old = Files.exists(path) ? Files.readString(path) : "";
+        if (Config.isWindows()) {
+            Files.createDirectories(pluginConfig.getParent());
+            Files.writeString(pluginConfig, pluginConfig(), StandardCharsets.UTF_8);
+        }
         String block = block();
         // The previous Go launcher installed a separate ocmodel block. Replace
         // that block during migration so its stale executable path cannot keep
@@ -39,6 +44,43 @@ public final class BindingInstaller {
         try { psmux.runSource(path); } catch (Exception e) { System.err.println("bingo: could not apply binding live: " + e.getMessage()); }
     }
 
+    public void uninstall() throws Exception {
+        Path path = configFile();
+        Path plugin = pluginDirectory().resolve("bingo");
+        Path pluginConfig = plugin.resolve("plugin.conf");
+        if (Files.exists(pluginConfig)) {
+            String contents = Files.readString(pluginConfig);
+            java.util.regex.Matcher prefix = java.util.regex.Pattern
+                    .compile("(?m)^bind-key -T prefix ([^\\s]+)").matcher(contents);
+            try { if (prefix.find()) psmux.unbindKey("-T", "prefix", prefix.group(1)); } catch (Exception ignored) { }
+            if (contents.contains("bind-key -n F8")) {
+                try { psmux.unbindKey("-n", "F8"); } catch (Exception ignored) { }
+            }
+        }
+        if (Files.exists(path)) {
+            String old = Files.readString(path);
+            int begin = old.indexOf(BEGIN), end = old.indexOf(END);
+            if (begin >= 0 && end > begin) {
+                end += END.length();
+                if (end < old.length() && old.charAt(end) == '\r') end++;
+                if (end < old.length() && old.charAt(end) == '\n') end++;
+                Files.writeString(path, old.substring(0, begin) + old.substring(end), StandardCharsets.UTF_8);
+            }
+        }
+        Files.deleteIfExists(pluginConfig);
+        try { Files.deleteIfExists(plugin); } catch (DirectoryNotEmptyException ignored) { }
+        try { psmux.runSource(path); } catch (Exception ignored) { }
+        System.out.println("removed Bingo's psmux integration");
+    }
+
+    private Path pluginDirectory() {
+        String xdg = System.getenv("XDG_CONFIG_HOME");
+        Path configHome = xdg == null || xdg.isBlank()
+                ? Path.of(System.getProperty("user.home")).resolve(".psmux")
+                : Path.of(xdg).resolve("psmux");
+        return configHome.resolve("plugins");
+    }
+
     private Path configFile() {
         String explicit = System.getenv("PSMUX_CONFIG"); if (explicit != null && !explicit.isBlank()) return Path.of(explicit);
         Path home = Path.of(System.getProperty("user.home"));
@@ -52,21 +94,26 @@ public final class BindingInstaller {
     }
 
     private String block() {
-        String prefix = binding("bind-key -T prefix " + config.key);
-        String f8 = binding("bind-key -n F8");
+        if (Config.isWindows()) return String.join("\n", BEGIN, "set -g @plugin 'bingo'", END, "");
         return String.join("\n", BEGIN, "set-option -g renumber-windows on", "set-option -g extended-keys on",
-                "set-option -g mouse on",
-                "# prefix+" + config.key + ": pick a Pi, Codex, AGY, or OpenCode model",
-                prefix, "# F8: open Bingo from full-screen agent applications", f8, END, "");
+                "set-option -g mouse on", "# prefix+" + config.key + ": pick a model",
+                binding("bind-key -T prefix " + config.key),
+                "# F8: open Bingo from full-screen agent applications", binding("bind-key -n F8"), END, "");
+    }
+
+    private String pluginConfig() {
+        return String.join("\n", "set-option -g renumber-windows on", "set-option -g extended-keys on",
+                "set-option -g mouse on", "# prefix+" + config.key + ": pick a model",
+                binding("bind-key -T prefix " + config.key),
+                "# F8: open Bingo from full-screen agent applications", binding("bind-key -n F8"), "");
     }
 
     private String binding(String bind) {
-        String execArgs = config.forwardedArgs("pick", false).stream()
-                .map(BindingInstaller::quoteExecArg).reduce((a, b) -> a + " " + b).orElse("");
-        List<String> mavenArgs = List.of(config.maven, "-q", "-o", "-f", config.project.resolve("pom.xml").toString(),
-                "-Dbingo.project=" + config.project, "exec:java", "-Dexec.args=" + execArgs);
+        List<String> mavenArgs = Main.appInvocation(config, config.forwardedArgs("pick", false));
         String command;
-        if (Config.isWindows()) {
+        if (!System.getProperty("jpackage.app-path", "").isBlank()) {
+            command = String.join(" ", mavenArgs.stream().map(BindingInstaller::quoteConfig).toList());
+        } else if (Config.isWindows()) {
             // psmux executes multiple tokens after `--` directly. Start
             // PowerShell explicitly because mvn.cmd cannot be CreateProcessW'd
             // as an executable. Pass Maven's complete exec.args value as one

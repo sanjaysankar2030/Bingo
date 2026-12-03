@@ -62,3 +62,11 @@ Implementation log — one line per feature or fix, newest last.
 - 2026-11-23: Fixed AGY check prompt argument parsing and surfaced concise authentication, CLI, and timeout failure reasons in picker rows (ModelAvailabilityChecker.java, TuiPicker.java, README.md).
 - 2026-11-23: Corrected provider-specific check flags, isolated OpenCode checks from project tools/instructions, recognized provider 429s, and made costly Codex probes opt-in (ModelAvailabilityChecker.java, TuiPicker.java, README.md).
 - 2026-11-24: Removed the on-demand model availability checks from the picker and documentation; deferred the feature to the backlog (TuiPicker.java, ModelAvailabilityChecker.java, README.md).
+- 2026-11-30: Added TamboUI mouse capture, model-row clicking, and wheel navigation to the picker (TuiPicker.java, README.md).
+- 2026-11-30: Consumed mouse-wheel events across the full picker so psmux does not enter copy mode outside the model list (TuiPicker.java, README.md).
+- 2026-12-03: Added a persistent Ctrl+Y approval-bypass toggle to the picker and agent-specific launch flags (PickerSettings.java, TuiPicker.java, Main.java, README.md).
+- 2026-12-03: Styled the selected model row with terminal-default colors plus bold/reverse attributes, avoiding hard-coded colors (TuiPicker.java).
+- 2026-12-03: Added cyan foreground color to model rows in the picker (TuiPicker.java).
+- 2026-12-03: Added color accents to the model switcher header, search prompt, list border, splash screen, and footer (TuiPicker.java).
+- 2026-12-03: Added Windows packaging with a bundled Java runtime, WinGet component selection, and a local psmux plugin integration (scripts/, installer/, Main.java, BindingInstaller.java, README.md).
+- 2026-12-03: Made the Windows package include only the release-version JAR and skip installing CLI components that are already available (`scripts/package-windows.ps1`, `scripts/install-tool.ps1`).
