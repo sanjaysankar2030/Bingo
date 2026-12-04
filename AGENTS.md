@@ -70,3 +70,4 @@ Implementation log — one line per feature or fix, newest last.
 - 2026-12-03: Added color accents to the model switcher header, search prompt, list border, splash screen, and footer (TuiPicker.java).
 - 2026-12-03: Added Windows packaging with a bundled Java runtime, WinGet component selection, and a local psmux plugin integration (scripts/, installer/, Main.java, BindingInstaller.java, README.md).
 - 2026-12-03: Made the Windows package include only the release-version JAR and skip installing CLI components that are already available (`scripts/package-windows.ps1`, `scripts/install-tool.ps1`).
+- 2026-12-04: Enabled native access for the packaged JVM to silence JLine's restricted `MemorySegment.reinterpret` warning (`scripts/package-windows.ps1`).

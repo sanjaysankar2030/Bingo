@@ -39,6 +39,7 @@ try {
     $mainJar = (Get-ChildItem $inputDir -Filter "bingo-*.jar" | Select-Object -First 1).Name
     & jpackage --type app-image --name Bingo --app-version $version --vendor "Bingo" `
         --input $inputDir --main-jar $mainJar --main-class dev.bingo.Main `
+        --java-options "--enable-native-access=ALL-UNNAMED" `
         --dest $imageDir --win-console
     if ($LASTEXITCODE -ne 0) { throw "jpackage failed with exit code $LASTEXITCODE." }
 
