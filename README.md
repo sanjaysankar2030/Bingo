@@ -8,7 +8,6 @@ Switch between **Pi**, **OpenAI Codex**, **Google Antigravity (`agy`)**, and **O
 
 ![Java 21+](https://img.shields.io/badge/Java-21%2B-orange?logo=openjdk&logoColor=white)
 ![TamboUI](https://img.shields.io/badge/TUI-TamboUI_0.8.0--SNAPSHOT-00bcd4)
-![Multiplexer](https://img.shields.io/badge/Multiplexer-psmux%20%7C%20 -4caf50)
 ![Platforms](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-blue)
 
 [Features](#features) · [Supported Agents](#supported-agents) · [Installation](#installation) · [Usage & Controls](#usage--controls) · [Configuration](#configuration) · [How It Works](#how-it-works)
