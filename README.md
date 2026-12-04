@@ -2,13 +2,13 @@
 
 <h1> Bingo</h1>
 
-**A fast, keyboard- and mouse-driven TUI model switcher for coding agent CLIs inside `psmux` and `tmux`.**
+**A fast, keyboard- and mouse-driven TUI model switcher for coding agent CLIs inside `psmux` **
 
 Switch between **Pi**, **OpenAI Codex**, **Google Antigravity (`agy`)**, and **OpenCode** models from a single fuzzy-searchable terminal picker — opening each model in its own dedicated multiplexer tab or jumping straight back to an existing one.
 
 ![Java 21+](https://img.shields.io/badge/Java-21%2B-orange?logo=openjdk&logoColor=white)
 ![TamboUI](https://img.shields.io/badge/TUI-TamboUI_0.8.0--SNAPSHOT-00bcd4)
-![Multiplexer](https://img.shields.io/badge/Multiplexer-psmux%20%7C%20tmux-4caf50)
+![Multiplexer](https://img.shields.io/badge/Multiplexer-psmux%20%7C%20 -4caf50)
 ![Platforms](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-blue)
 
 [Features](#features) · [Supported Agents](#supported-agents) · [Installation](#installation) · [Usage & Controls](#usage--controls) · [Configuration](#configuration) · [How It Works](#how-it-works)
@@ -38,9 +38,9 @@ Search: codex_
 - **Native Java TUI (`TamboUI`)** — Built-in interactive interface with live fuzzy search, animated startup splash, and zero external picker dependencies (`fzf` not required).
 - **Full mouse & keyboard support** — Click rows to highlight, scroll the wheel anywhere in the picker without triggering `psmux` copy mode, or navigate with arrows and `PageUp`/`PageDown`.
 - **Concurrent discovery & smart caching** — Queries all agent CLIs in parallel, streams results as providers respond, and serves a cross-directory stale-while-revalidate cache (30 min fresh, 24 hr background refresh).
-- **Tab deduplication** — Selecting a model that already has a `bingo-<agent>-<model>` tab in your current `psmux`/`tmux` session jumps straight to that tab instead of opening duplicates.
+- **Tab deduplication** — Selecting a model that already has a `bingo-<agent>-<model>` tab in your current `psmux`/`tmu` session jumps straight to that tab instead of opening duplicates.
 - **Working-directory aware** — New model tabs automatically inherit the active pane's working directory (`#{pane_current_path}`).
-- **One-command hotkey setup** — Binds `prefix + m` and `F8` (usable even inside full-screen agent TUIs) across `psmux` and `tmux`.
+- **One-command hotkey setup** — Binds `prefix + m` and `F8` (usable even inside full-screen agent TUIs) across `psmux` and ` `.
 - **Persistent approval-bypass toggle** — Press `Ctrl+Y` in the picker to toggle auto-approve launch flags, saved to `~/.bingo.properties`.
 - **Self-contained Windows installer** — Bundles Java 21 and all dependencies via `jpackage` + Inno Setup, with optional WinGet/official CLI setup.
 
@@ -55,7 +55,7 @@ Search: codex_
 | **Antigravity** | `agy` | `agy models` | All listed model IDs | `agy --model <model>` | `--dangerously-skip-permissions` |
 | **OpenCode** | `opencode` | `opencode models` | `opencode/big-pickle`, `opencode/*-free`, and `:free` variants | `opencode mini --model <model>` | `--auto` |
 
-> **Note:** Bingo launches Pi in `--tui-mode fullscreen` and enables `mouse on` in `psmux`/`tmux` so mouse-wheel scrolling navigates Pi's chat transcript instead of terminal scrollback.
+> **Note:** Bingo launches Pi in `--tui-mode fullscreen` and enables `mouse on` in `psmux`/` ` so mouse-wheel scrolling navigates Pi's chat transcript instead of terminal scrollback.
 
 ---
 
@@ -82,7 +82,7 @@ The Windows setup executable (`Bingo-Setup-1.0.0.exe`) bundles a Java 21 runtime
 
 - **Java 21+**
 - **Apache Maven**
-- **`psmux`** (Windows) or **`tmux`** (Linux / macOS)
+- **`psmux`** (Windows) or **` `** (Linux / macOS)
 - At least one supported coding agent CLI (`pi`, `codex`, `agy`, or `opencode`)
 
 #### Setup
@@ -90,7 +90,7 @@ The Windows setup executable (`Bingo-Setup-1.0.0.exe`) bundles a Java 21 runtime
 From the repository root:
 
 ```bash
-# 1. Install psmux / tmux key bindings (prefix+m and F8)
+# 1. Install psmux /   key bindings (prefix+m and F8)
 mvn compile exec:java -Dexec.args="install"
 
 # 2. Launch Bingo (attaches to or creates the "bingo" session if outside a multiplexer)
@@ -107,7 +107,7 @@ mvn compile exec:java
 
 ### Multiplexer Hotkeys
 
-After running `install`, you can open the Bingo model switcher from any `psmux` or `tmux` pane:
+After running `install`, you can open the Bingo model switcher from any `psmux` or ` ` pane:
 
 | Shortcut | Action |
 | :--- | :--- |
@@ -136,13 +136,13 @@ mvn compile exec:java -Dexec.args="<command> [flags]"
 
 | Command | Description |
 | :--- | :--- |
-| `bootstrap` *(default)* | Run `pick` if already inside `psmux`/`tmux`; otherwise create/reuse the `bingo` session and attach |
+| `bootstrap` *(default)* | Run `pick` if already inside `psmux`/` `; otherwise create/reuse the `bingo` session and attach |
 | `pick` | Open the interactive TUI model picker directly |
 | `open` | Open a new `bingo` window running `pick` in the current pane's directory |
 | `models` | Print all discovered `[Agent] model` entries to stdout |
 | `cache-refresh` | Force a synchronous refresh of the model catalog cache |
-| `install` | Install `psmux`/`tmux` key bindings (and Windows `psmux` plugin config) and reload live |
-| `uninstall` | Unbind hotkeys and remove Bingo's `psmux`/`tmux` integration |
+| `install` | Install `psmux`/` ` key bindings (and Windows `psmux` plugin config) and reload live |
+| `uninstall` | Unbind hotkeys and remove Bingo's `psmux`/` ` integration |
 | `help`, `-h`, `--help` | Print CLI usage summary |
 
 ---
@@ -153,11 +153,11 @@ All defaults can be overridden with CLI flags or environment variables:
 
 | CLI Flag | Environment Variable | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `--session`, `-s` | `BINGO_SESSION` | `bingo` | Target `psmux`/`tmux` session name for `bootstrap` |
+| `--session`, `-s` | `BINGO_SESSION` | `bingo` | Target `psmux`/` ` session name for `bootstrap` |
 | `--key`, `-k` | `BINGO_KEY` | `m` | Key bound to `prefix + <key>` by `install` |
 | `--dir`, `-d` | — | Active pane path / cwd | Working directory for model discovery and launched tabs |
-| `--psmux` | `BINGO_PSMUX` | `psmux` (Win) / `tmux` (Unix) | Multiplexer executable name or path |
-| `--namespace`, `-L` | `BINGO_NAMESPACE` *(fallback: `PSMUX_NAMESPACE`)* | *(empty)* | `psmux`/`tmux` socket namespace (`-L`) |
+| `--psmux` | `BINGO_PSMUX` | `psmux` (Win) / ` ` (Unix) | Multiplexer executable name or path |
+| `--namespace`, `-L` | `BINGO_NAMESPACE` *(fallback: `PSMUX_NAMESPACE`)* | *(empty)* | `psmux`/` ` socket namespace (`-L`) |
 | `--pi` | `BINGO_PI` | `pi` | Path or command for the Pi CLI |
 | `--codex` | `BINGO_CODEX` | `codex` | Path or command for the Codex CLI |
 | `--agy` | `BINGO_AGY` | `agy` | Path or command for the Antigravity CLI |
@@ -180,8 +180,8 @@ All defaults can be overridden with CLI flags or environment variables:
 ### Multiplexer & Settings Files
 
 - **Picker preferences:** `~/.bingo.properties` stores `bypassApprovals=true|false` (off by default).
-- **Windows (`psmux`):** `install` writes `~/.psmux/plugins/bingo/plugin.conf` (or `%XDG_CONFIG_HOME%\psmux\plugins\bingo\plugin.conf` if `XDG_CONFIG_HOME` is set) and adds a managed `# >>> bingo >>>` block (`set -g @plugin 'bingo'`) to `%PSMUX_CONFIG%` or the first existing file among `~/.psmux.conf`, `~/.psmuxrc`, `~/.tmux.conf`, and `~/.config/psmux/psmux.conf` (creating `~/.psmux.conf` if none exist).
-- **Linux / macOS (`tmux`):** `install` adds a managed `# >>> bingo >>>` block directly to `$PSMUX_CONFIG`, `~/.tmux.conf`, or `~/.config/tmux/tmux.conf`.
+- **Windows (`psmux`):** `install` writes `~/.psmux/plugins/bingo/plugin.conf` (or `%XDG_CONFIG_HOME%\psmux\plugins\bingo\plugin.conf` if `XDG_CONFIG_HOME` is set) and adds a managed `# >>> bingo >>>` block (`set -g @plugin 'bingo'`) to `%PSMUX_CONFIG%` or the first existing file among `~/.psmux.conf`, `~/.psmuxrc`, `~/. .conf`, and `~/.config/psmux/psmux.conf` (creating `~/.psmux.conf` if none exist).
+- **Linux / macOS (` `):** `install` adds a managed `# >>> bingo >>>` block directly to `$PSMUX_CONFIG`, `~/. .conf`, or `~/.config/ / .conf`.
 - **Session options enabled:** `renumber-windows on`, `extended-keys on`, and `mouse on`.
 
 ---
@@ -227,8 +227,8 @@ bingo/
     ├── Main.java                       # CLI entry point, subcommands, and tab launch logic
     ├── TuiPicker.java                  # TamboUI splash, fuzzy filter, mouse & keyboard UI
     ├── ModelService.java               # Concurrent CLI discovery & stale-while-revalidate cache
-    ├── BindingInstaller.java           # psmux/tmux plugin & key-binding installer/uninstaller
-    ├── Psmux.java                      # psmux/tmux process wrapper & window lookup
+    ├── BindingInstaller.java           # psmux/  plugin & key-binding installer/uninstaller
+    ├── Psmux.java                      # psmux/  process wrapper & window lookup
     ├── Config.java                     # CLI flag & environment variable resolution
     ├── PickerSettings.java             # Persistent ~/.bingo.properties preferences
     ├── Agent.java                      # Supported coding agent enum
