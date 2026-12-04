@@ -2,7 +2,7 @@
 
 <h1> Bingo</h1>
 
-**A fast, keyboard- and mouse-driven TUI model switcher for coding agent CLIs inside `psmux` **
+### A fast, keyboard- and mouse-driven TUI model switcher for coding agent CLIs inside `psmux`  
 
 Switch between **Pi**, **OpenAI Codex**, **Google Antigravity (`agy`)**, and **OpenCode** models from a single fuzzy-searchable terminal picker — opening each model in its own dedicated multiplexer tab or jumping straight back to an existing one.
 
